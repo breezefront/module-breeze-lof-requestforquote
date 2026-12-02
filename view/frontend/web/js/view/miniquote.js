@@ -3,154 +3,113 @@
 
     $.view('miniquote', {
         component: 'Lof_RequestForQuote/js/view/miniquote',
-        defaults: {
-            template: 'Swissup_BreezeLofRequestforquote/miniquote/content',
-        },
-        submitQuoteUrl: window.quotation.submitQuoteUrl,
         quote: {},
-        shouldRender: ko.observable(false),
+        submitQuoteUrl: window.quotation?.submitQuoteUrl,
+        maxItemsToDisplay: window.quotation?.miniquoteMaxItemsVisible,
         isLoading: ko.observable(false),
-        displaySubtotal: ko.observable(true),
-        addToCartCalls: 0,
-        minicartSelector: '[data-block="miniquote"]',
+        addToQuoteCalls: 0,
+        miniquoteSelector: '[data-block="miniquote"]',
 
         create: function () {
             var self = this,
-                cartData = $.sections.get('quote');
+                quoteData = $.customerData.get('quote');
 
-            this.update(cartData());
+            this.update(quoteData());
 
-            this.cartSubscription = cartData.subscribe(function (updatedCart) {
-                self.addToCartCalls--;
-                self.isLoading(self.addToCartCalls > 0);
-                self.update(updatedCart);
+            this.quoteSubscription = quoteData.subscribe(function (updatedQuote) {
+                self.addToQuoteCalls = Math.max(0, self.addToQuoteCalls - 1);
+                self.isLoading(self.addToQuoteCalls > 0);
+                self.update(updatedQuote);
                 self.initSidebar();
             });
 
-            this.minicart()
-                .one('dropdownDialog:open', function () {
-                    self.shouldRender(true);
-                })
+            this.miniquote()
                 .on('dropdownDialog:open', function () {
                     self.initSidebar();
                 })
                 .on('contentLoading', function () {
-                    self.addToCartCalls++;
+                    self.addToQuoteCalls++;
                     self.isLoading(true);
                 })
                 .on('contentSkipped', function () {
-                    self.addToCartCalls--;
-                    self.isLoading(self.addToCartCalls > 0);
+                    self.addToQuoteCalls = Math.max(0, self.addToQuoteCalls - 1);
+                    self.isLoading(self.addToQuoteCalls > 0);
                 });
 
-            self.isLoading(true);
-            $.sections.reload(['quote'], false);
+            // Lof always reloads quote section on page load (it's not invalidated by all quote actions)
+            this.addToQuoteCalls++;
+            this.isLoading(true);
+            $.customerData.reload(['quote'], false);
         },
 
         destroy: function () {
-            this.cartSubscription.dispose();
+            this.quoteSubscription.dispose();
             this._super();
         },
 
-        minicart: function () {
-            return $(this.minicartSelector);
+        miniquote: function () {
+            return $(this.miniquoteSelector);
         },
 
         initSidebar: function () {
-            var minicart = this.minicart(),
-                sidebar = minicart.sidebar('instance');
+            var miniquote = this.miniquote(),
+                sidebar = miniquote.sidebar('instance');
 
-            minicart.trigger('contentUpdated');
+            miniquote.trigger('contentUpdated');
 
             if (sidebar) {
                 return sidebar.update();
             }
 
-            if (!$('[data-role=product-item]').length) {
-                return false;
-            }
-
-            minicart.sidebar(this.getSidebarSettings());
+            miniquote.sidebar(this.getSidebarSettings());
         },
 
         getSidebarSettings: function () {
             return {
-                'targetElement': 'div.block.block-miniquote',
-                'url': {
-                    'submitQuote': window.quotation.submitQuoteUrl,
-                    'updateQuoteItem': window.quotation.updateItemQtyUrl,
-                    'removeQuoteItem': window.quotation.removeItemUrl,
-                    'loginUrl': window.quotation.customerLoginUrl,
-                    'isRedirectRequired': window.quotation.isRedirectRequired
+                url: {
+                    checkout: window.quotation.submitQuoteUrl,
+                    update: window.quotation.updateItemQtyUrl,
+                    remove: window.quotation.removeItemUrl,
+                    loginUrl: window.quotation.customerLoginUrl,
+                    isRedirectRequired: window.quotation.isRedirectRequired
                 },
-                'button': {
-                    'checkout': '#top-quote-btn-sumit',
-                    'remove': '#mini-quote a.action.delete',
-                    'close': '#btn-miniquote-close'
+                button: {
+                    checkout: '#top-quote-btn-sumit',
+                    remove: '#mini-quote .action.delete',
+                    close: '#btn-miniquote-close'
                 },
-                'showquote': {
-                    'parent': 'span.counter',
-                    'qty': 'span.counter-number',
-                    'label': 'span.counter-label'
+                minicart: {
+                    list: '#mini-quote',
+                    content: '#miniquote-content-wrapper',
+                    qty: 'div.items-total',
+                    subtotal: 'div.subtotal span.price',
+                    maxItemsVisible: window.quotation.miniquoteMaxItemsVisible
                 },
-                'minicart': {
-                    'list': '#mini-quote',
-                    'content': '#miniquote-content-wrapper',
-                    'qty': 'div.items-total',
-                    'subtotal': 'div.subtotal span.price',
-                    'maxItemsVisible': window.quotation.miniquoteMaxItemsVisible
+                item: {
+                    qty: '.quote-item-qty',
+                    button: '.update-quote-item'
                 },
-                'miniquote': {
-                    'list': '#mini-quote',
-                    'content': '#miniquote-content-wrapper',
-                    'qty': 'div.items-total',
-                    'subtotal': 'div.subtotal span.price',
-                    'maxItemsVisible': window.quotation.miniquoteMaxItemsVisible
-                },
-                'item': {
-                    'qty': 'input.quote-item-qty',
-                    'button': 'button.update-quote-item'
-                },
-                'confirmMessage': $.__(
-                    'Are you sure you would like to remove this item from your quote list?'
-                )
+                confirmMessage: $.__('Are you sure you would like to remove this item from your quote list?')
             };
         },
 
-        /** Close mini shopping cart. */
-        closeMinicart: function () {
-            this.minicart().find('[data-role="dropdownDialog"]').dropdownDialog('close');
-        },
-
-        closeSidebar: function () {
-            var miniquote = this.minicart();
-            miniquote.on('click', '[data-action="close"]', function (event) {
-                event.stopPropagation();
-                miniquote.find('[data-role="dropdownDialog"]').dropdownDialog('close');
-            });
-
-            return true;
+        closeMiniquote: function () {
+            this.miniquote().find('[data-role="dropdownDialog"]').dropdownDialog('close');
         },
 
         /**
-         * @param {Object} item
-         * @return {*|String}
+         * @param {String} productType
+         * @return {String}
          */
-        getItemRenderer: function (item) {
-            var renderer = this.options.itemRenderer[item.product_type];
-
-            if (renderer && document.getElementById(renderer)) {
-                return 'miniquote_' + renderer;
-            }
-
-            return 'miniquote_defaultRenderer';
+        getItemRenderer: function (productType) {
+            return this.itemRenderer?.[productType] || 'defaultRenderer';
         },
 
         /**
-         * @param {Object} updatedCart
+         * @param {Object} updatedQuote
          */
-        update: function (updatedCart) {
-            _.each(updatedCart, function (value, key) {
+        update: function (updatedQuote) {
+            _.each(updatedQuote, function (value, key) {
                 if (!this.quote.hasOwnProperty(key)) {
                     this.quote[key] = ko.observable();
                 }
@@ -162,43 +121,19 @@
          * @param {String} name
          * @return {*}
          */
-        getCartParamUnsanitizedHtml: function (name) {
-            if (!_.isUndefined(name)) {
-                if (!this.quote.hasOwnProperty(name)) {
-                    this.quote[name] = ko.observable();
-                }
+        getQuoteParam: function (name) {
+            if (!_.isUndefined(name) && !this.quote.hasOwnProperty(name)) {
+                this.quote[name] = ko.observable();
             }
 
             return this.quote[name]();
         },
 
         /**
-         * @param {String} name
-         * @return {*}
+         * @return {Array}
          */
-        getQuoteParam: function (name) {
-            return this.getCartParamUnsanitizedHtml(name);
-        },
-
-        /**
-         * Returns array of cart items, limited by 'maxItemsToDisplay' setting
-         * @return []
-         */
-        getCartItems: function () {
-            var items = this.getCartParamUnsanitizedHtml('items') || [];
-
-            items = items.slice(parseInt(-this.maxItemsToDisplay, 10));
-
-            return items;
-        },
-
-        /**
-         * @return {Number}
-         */
-        getCartLineItemsCount: function () {
-            var items = this.getCartParamUnsanitizedHtml('items') || [];
-
-            return parseInt(items.length, 10);
+        getQuoteItems: function () {
+            return this.getQuoteParam('items') || [];
         }
     });
 })();

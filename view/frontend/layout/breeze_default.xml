@@ -19,7 +19,7 @@
                             </item>
 
                             <item name="Lof_RequestForQuote/js/view/checkout/miniquote/subtotal/totals" xsi:type="array">
-                                <item name="path" xsi:type="string">Lof_RequestForQuote/js/view/checkout/miniquote/subtotal/totals</item>
+                                <item name="path" xsi:type="string">Swissup_BreezeLofRequestforquote/js/view/checkout/miniquote/subtotal/totals</item>
 
                                 <item name="enabled" xsi:type="helper" helper="Swissup\Breeze\Helper\Config::isEnabled">
                                     <param name="path">requestforquote/general/enable_requestquote</param>
@@ -41,12 +41,27 @@
                                     <param name="path">requestforquote/general/enable_requestquote</param>
                                 </item>
                             </item>
+                        </item>
+                    </item>
+                </argument>
+            </arguments>
+        </referenceBlock>
 
-                            <item name="sidebar-mixin" xsi:type="array">
-                                <item name="path" xsi:type="string">Swissup_BreezeLofRequestforquote/js/sidebar-mixin</item>
-
-                                <item name="enabled" xsi:type="helper" helper="Swissup\Breeze\Helper\Config::isEnabled">
-                                    <param name="path">requestforquote/general/enable_requestquote</param>
+        <referenceBlock name="miniquote">
+            <arguments>
+                <argument name="jsLayout" xsi:type="array">
+                    <item name="components" xsi:type="array">
+                        <item name="miniquote_content" xsi:type="array">
+                            <item name="children" xsi:type="array">
+                                <item name="item.renderer" xsi:type="array">
+                                    <item name="children" xsi:type="array">
+                                        <item name="item.image" xsi:type="array">
+                                            <item name="config" xsi:type="array">
+                                                <!-- Breeze renders this one inline (same as in minicart) -->
+                                                <item name="template" xsi:type="string">Magento_Catalog/product/image_with_borders</item>
+                                            </item>
+                                        </item>
+                                    </item>
                                 </item>
                             </item>
                         </item>
@@ -56,10 +71,10 @@
         </referenceBlock>
 
         <referenceContainer name="breeze.container">
-            <block class="Swissup\Breeze\Block\HtmlTemplate" name="breeze.Lof_RequestForQuote_miniquote_content" template="Swissup_BreezeLofRequestforquote::miniquote/content.html" />
-            <block class="Swissup\Breeze\Block\HtmlTemplate" name="breeze.miniquote_defaultRenderer" template="Swissup_BreezeLofRequestforquote::miniquote/item/default.html" />
-            <block class="Swissup\Breeze\Block\HtmlTemplate" template="Lof_RequestForQuote::miniquote/item/price.html" />
-            <block class="Swissup\Breeze\Block\HtmlTemplate" template="Lof_RequestForQuote::miniquote/subtotal/totals.html" />
+            <block class="Swissup\Breeze\Block\HtmlTemplate" name="breeze.Lof_RequestForQuote_miniquote_content" template="Swissup_BreezeLofRequestforquote::miniquote/content.html"/>
+            <block class="Swissup\Breeze\Block\HtmlTemplate" name="breeze.Lof_RequestForQuote_miniquote_item_default" template="Lof_RequestForQuote::miniquote/item/default.html"/>
+            <block class="Swissup\Breeze\Block\HtmlTemplate" name="breeze.Lof_RequestForQuote_miniquote_item_price" template="Lof_RequestForQuote::miniquote/item/price.html"/>
+            <block class="Swissup\Breeze\Block\HtmlTemplate" name="breeze.Lof_RequestForQuote_miniquote_subtotal_totals" template="Lof_RequestForQuote::miniquote/subtotal/totals.html"/>
         </referenceContainer>
     </body>
 </page>
